@@ -555,6 +555,7 @@ modules:
         JAVA_HOME: /usr/lib/sdk/openjdk17/jvm/openjdk-17
     config-opts:
       - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+      - -DCMAKE_CXX_STANDARD=20
       - -DSUMO_UTILS:BOOL=true
       - -DJava_JAVA_EXECUTABLE=/app/jre/bin
       - -DJava_JAR_EXECUTABLE=/app/jdk/bin

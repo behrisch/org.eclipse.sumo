@@ -123,6 +123,24 @@ modules:
           url-template: http://download.osgeo.org/geos/geos-$version.tar.bz2
           stable-only: true
 
+  # headers only, needed for building arrow (thrift), not shipped
+  - name: boost
+    buildsystem: simple
+    build-commands:
+      - ./bootstrap.sh --prefix=${FLATPAK_DEST} --with-libraries=atomic
+      - ./b2 install -j${FLATPAK_BUILDER_N_JOBS} variant=release link=static
+    cleanup:
+      - '*'
+    sources:
+      - type: archive
+        url: https://github.com/boostorg/boost/releases/download/boost-1.92.0/boost-1.92.0-b2-nodocs.tar.xz
+        sha256: ea7b982002cc9dfbe59b0b217b206f470dc75f3de0bb2973d844118934d82411
+        x-checker-data:
+          type: anitya
+          project-id: 6845
+          stable-only: true
+          url-template: https://github.com/boostorg/boost/releases/download/boost-$version/boost-$version-b2-nodocs.tar.xz
+
   - name: arrow
     buildsystem: cmake-ninja
     build-options:
@@ -176,6 +194,7 @@ modules:
     subdir: cpp
     config-opts:
       - -DARROW_PARQUET=ON
+      - -DBoost_SOURCE=SYSTEM
     sources:
       - type: archive
         url: https://github.com/apache/arrow/archive/refs/tags/apache-arrow-24.0.0.tar.gz

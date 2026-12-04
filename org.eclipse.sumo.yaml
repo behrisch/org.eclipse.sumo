@@ -123,14 +123,12 @@ modules:
           url-template: http://download.osgeo.org/geos/geos-$version.tar.bz2
           stable-only: true
 
-  # headers only, needed for building arrow (thrift), not shipped
+  # Boost headers needed for arrow (thrift), filesystem and process for SUMO
   - name: boost
     buildsystem: simple
     build-commands:
-      - ./bootstrap.sh --prefix=${FLATPAK_DEST} --with-libraries=atomic
-      - ./b2 install -j${FLATPAK_BUILDER_N_JOBS} variant=release link=static
-    cleanup:
-      - '*'
+      - ./bootstrap.sh --prefix=${FLATPAK_DEST} --with-libraries=filesystem,process
+      - ./b2 install -j${FLATPAK_BUILDER_N_JOBS} variant=release link=shared
     sources:
       - type: archive
         url: https://github.com/boostorg/boost/releases/download/boost-1.92.0/boost-1.92.0-b2-nodocs.tar.xz
@@ -544,6 +542,32 @@ modules:
     build-commands:
       - /usr/lib/sdk/openjdk17/install.sh
       - /usr/lib/sdk/openjdk17/installjdk.sh
+
+  # gRPC with bundled abseil, protobuf, re2 and c-ares for JuPedSim gRPC support
+  - name: grpc
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_SHARED_LIBS=ON
+      - -DgRPC_INSTALL=ON
+      - -DgRPC_BUILD_TESTS=OFF
+      - -DgRPC_SSL_PROVIDER=package
+      - -DgRPC_ZLIB_PROVIDER=package
+      - -DgRPC_BUILD_GRPC_CSHARP_PLUGIN=OFF
+      - -DgRPC_BUILD_GRPC_NODE_PLUGIN=OFF
+      - -DgRPC_BUILD_GRPC_OBJECTIVE_C_PLUGIN=OFF
+      - -DgRPC_BUILD_GRPC_PHP_PLUGIN=OFF
+      - -DgRPC_BUILD_GRPC_RUBY_PLUGIN=OFF
+    cleanup:
+      - /bin
+    sources:
+      - type: git
+        url: https://github.com/grpc/grpc.git
+        tag: v1.86.0
+        commit: a7de7690dfd1a3d94cf77d36399b18f35cf94052
+        x-checker-data:
+          type: git
+          tag-pattern: ^v([\d.]+)$
 
   - name: SUMO
     buildsystem: cmake-ninja
